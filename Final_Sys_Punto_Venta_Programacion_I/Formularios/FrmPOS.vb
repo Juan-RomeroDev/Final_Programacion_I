@@ -7,9 +7,17 @@ Public Class FrmPOS
     Private Sub FrmPOS_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AbrirConexion()
         llenarProductos()
-        CargarCombosBoxClientesFormaPago()
+        CargarComboFormaPago()
+
+        ' Arranco sin cliente elegido (se busca con el botón)
+        wID_Cliente = 0
+        wNombre_Cliente = ""
 
         InicializarCarrito()
+
+        ' Limito las cajas de cantidad para que no se pueda escribir un número gigante
+        Me.TxtCantidad.MaxLength = 9
+        Me.TxtCantidad_A_Cambiar.MaxLength = 9
 
         Me.LblFecha.Text = "Fecha: " & DateTime.Now.ToString("dd/MM/yyyy")
         Me.LblUsuario.Text = "Usuario: " & wNombre_UsuarioLogueado
@@ -57,27 +65,7 @@ Public Class FrmPOS
 
         Dim dtProds As DataTable = ds.Tables("BuscarProductos")
 
-        ' =========================================================
-        ' DESCONTAR EN TIEMPO REAL LO QUE ESTÁ EN EL CARRITO
-        ' =========================================================
-        If dtCarrito IsNot Nothing AndAlso dtCarrito.Columns.Contains("ID_PRODUCTO") AndAlso dtCarrito.Rows.Count > 0 Then
-            For Each rowProd As DataRow In dtProds.Rows
-                Dim idProdProd As Integer = Convert.ToInt32(rowProd("ID_PRODUCTO"))
-
-                Dim cantEnCarrito As Decimal = 0
-                For Each rowCar As DataRow In dtCarrito.Rows
-                    If Convert.ToInt32(rowCar("ID_PRODUCTO")) = idProdProd Then
-                        cantEnCarrito += Convert.ToDecimal(rowCar("CANTIDAD"))
-                    End If
-                Next
-
-                Dim stockOriginal As Decimal = Convert.ToDecimal(rowProd("STOCK"))
-                rowProd("STOCK") = stockOriginal - cantEnCarrito
-            Next
-        End If
-        ' =========================================================
-
-        ' Asigno los datos actualizados a la grilla
+        ' Asigno los datos a la grilla (stock real de la base)
         Me.dgvBusquedaProductosPOS.DataSource = dtProds
 
 
@@ -148,18 +136,40 @@ Public Class FrmPOS
                 Exit Sub
             End If
 
+            ' Busco si el producto ya está en el carrito para no duplicar el renglón
+            Dim filaExistente As DataRow = Nothing
+            For Each fila As DataRow In dtCarrito.Rows
+                If Convert.ToInt32(fila("ID_PRODUCTO")) = idProducto Then
+                    filaExistente = fila
+                    Exit For
+                End If
+            Next
+
+            ' Arriba se ve el stock real; si el producto ya está en el carrito,
+            ' el disponible es lo que quedó guardado en su renglón
+            Dim stockDisponible As Decimal = stock
+            If filaExistente IsNot Nothing Then
+                stockDisponible = Convert.ToDecimal(filaExistente("STOCK"))
+            End If
+
             ' Validar que la cantidad ingresada no supere el stock disponible
-            If cantidad > stock Then
-                MsgBox("Atención: La cantidad ingresada (" & cantidad & ") supera el stock disponible (" & stock & ").", MsgBoxStyle.Exclamation, "Stock Insuficiente")
+            If cantidad > stockDisponible Then
+                MsgBox("Atención: La cantidad ingresada (" & cantidad & ") supera el stock disponible (" & stockDisponible & ").", MsgBoxStyle.Exclamation, "Stock Insuficiente")
                 Exit Sub
             End If
 
-            ' Inyecto los datos en la tabla temporal del carrito con la cantidad especificada
-            dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock)
+            ' Si ya está, sumo la cantidad y descuento su stock; si no, lo agrego con el disponible
+            If filaExistente IsNot Nothing Then
+                filaExistente("CANTIDAD") = Convert.ToInt32(filaExistente("CANTIDAD")) + cantidad
+                filaExistente("STOCK") = Convert.ToDecimal(filaExistente("STOCK")) - cantidad
+            Else
+                dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock - cantidad)
+            End If
 
             ' Recalculo los totales generales al instante
             CalcularTotales()
-            llenarProductos()
+            ' Mantengo la búsqueda escrita al refrescar
+            Me.TxtBuscarProducto_TextChanged(Me.TxtBuscarProducto, EventArgs.Empty)
 
             ' Opcional: Reseteamos la caja de cantidad a 1 y devolvemos el foco para seguir vendiendo rápido
             Me.TxtCantidad.Text = "1"
@@ -179,17 +189,14 @@ Public Class FrmPOS
         End If
     End Sub
 
-    Private Sub ActualizarStockSuperiorAlModificar(idProducto As Integer)
-        Try
-            ' Recorremos la grilla superior de búsqueda para reflejar la resta del stock en tiempo real
-            Dim dtProductosBusqueda = DirectCast(Me.dgvBusquedaProductosPOS.DataSource, DataTable)
-
-            If dtProductosBusqueda IsNot Nothing Then
-                llenarProductos()
-            End If
-        Catch ex As Exception
-            MsgBox("Error al actualizar el stock superior: " & ex.Message, MsgBoxStyle.Critical, "Error")
-        End Try
+    ' =========================================================
+    ' SOLO NÚMEROS EN LAS CAJAS DE CANTIDAD
+    ' =========================================================
+    Private Sub SoloNumerosEnCantidad(sender As Object, e As KeyPressEventArgs) Handles TxtCantidad.KeyPress, TxtCantidad_A_Cambiar.KeyPress
+        ' Solo permite dígitos y la tecla de borrar
+        If Not Char.IsDigit(e.KeyChar) AndAlso e.KeyChar <> ControlChars.Back Then
+            e.Handled = True
+        End If
     End Sub
 
     ' =========================================================
@@ -229,18 +236,48 @@ Public Class FrmPOS
                     Exit Sub
                 End If
 
+                ' Busco si el producto ya está en el carrito para no duplicar el renglón
+                Dim filaExistente As DataRow = Nothing
+                For Each fila As DataRow In dtCarrito.Rows
+                    If Convert.ToInt32(fila("ID_PRODUCTO")) = idProducto Then
+                        filaExistente = fila
+                        Exit For
+                    End If
+                Next
+
+                ' Arriba se ve el stock real; si el producto ya está en el carrito,
+                ' el disponible es lo que quedó guardado en su renglón
+                Dim stockDisponible As Decimal = stock
+                If filaExistente IsNot Nothing Then
+                    stockDisponible = Convert.ToDecimal(filaExistente("STOCK"))
+                End If
+
                 ' Validar que la cantidad ingresada no supere el stock disponible
-                If cantidad > stock Then
-                    MsgBox("Atención: La cantidad ingresada (" & cantidad & ") supera el stock disponible (" & stock & ").", MsgBoxStyle.Exclamation, "Stock Insuficiente")
+                If cantidad > stockDisponible Then
+                    MsgBox("Atención: La cantidad ingresada (" & cantidad & ") supera el stock disponible (" & stockDisponible & ").", MsgBoxStyle.Exclamation, "Stock Insuficiente")
                     Exit Sub
                 End If
 
-                ' Inyectamos los datos en la tabla temporal del carrito con la cantidad especificada
-                dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock)
+                ' Si ya está, sumo la cantidad y descuento su stock; si no, lo agrego con el disponible
+                If filaExistente IsNot Nothing Then
+                    filaExistente("CANTIDAD") = Convert.ToInt32(filaExistente("CANTIDAD")) + cantidad
+                    filaExistente("STOCK") = Convert.ToDecimal(filaExistente("STOCK")) - cantidad
+                Else
+                    dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock - cantidad)
+                End If
 
                 ' Recalcular los totales generales y actualizar el stock superior al instante
                 CalcularTotales()
-                llenarProductos()
+                ' Mantengo la búsqueda escrita al refrescar
+                Me.TxtBuscarProducto_TextChanged(Me.TxtBuscarProducto, EventArgs.Empty)
+
+                ' Vuelvo a seleccionar el producto agregado para el próximo Enter
+                For Each filaGrid As DataGridViewRow In Me.dgvBusquedaProductosPOS.Rows
+                    If Convert.ToInt32(filaGrid.Cells(0).Value) = idProducto Then
+                        Me.dgvBusquedaProductosPOS.CurrentCell = filaGrid.Cells(0)
+                        Exit For
+                    End If
+                Next
 
                 ' Resetear la caja de cantidad a 1 y devolver el foco para seguir buscando y vendiendo rápido
                 Me.TxtCantidad.Text = "1"
@@ -286,8 +323,13 @@ Public Class FrmPOS
             Exit Sub
         End If
 
-        If Me.CB_Clientes.SelectedValue Is Nothing OrElse Me.CB_FormaPago.SelectedValue Is Nothing Then
+        If wID_Cliente = 0 OrElse Me.CB_FormaPago.SelectedValue Is Nothing Then
             MsgBox("Debe seleccionar un cliente y una forma de pago.", MsgBoxStyle.Exclamation, "Datos incompletos")
+            Exit Sub
+        End If
+
+        If wID_UsuarioLogueado = 0 Then
+            MsgBox("No hay una sesión de usuario activa. Cierre el sistema y vuelva a iniciar sesión antes de registrar la venta.", MsgBoxStyle.Exclamation, "Sesión no iniciada")
             Exit Sub
         End If
 
@@ -304,9 +346,9 @@ Public Class FrmPOS
             Next
 
             ' Obtener los IDs seleccionados en los combos y usuario actual
-            Dim idCliente As Integer = Convert.ToInt32(Me.CB_Clientes.SelectedValue)
+            Dim idCliente As Integer = wID_Cliente
             Dim idFormaPago As Integer = Convert.ToInt32(Me.CB_FormaPago.SelectedValue)
-            Dim idUsuario As Integer = 1 ' O la variable global de usuario logueado en tu sistema
+            Dim idUsuario As Integer = wID_UsuarioLogueado
 
             ' Ejecutar el alta de la cabecera de venta
             Dim sqlVenta As String = "exec spu_alta_ventas " & idVenta & ", " & idFormaPago & ", " & idCliente & ", " & idUsuario & ", " & totalVenta.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -415,6 +457,12 @@ Public Class FrmPOS
     ' =========================================================
     Private Sub LimpiarCarritoYLabels()
         dtCarrito.Clear()
+
+        ' Limpio el cliente elegido para la próxima venta
+        Me.TxtClienteSeleccionado.Text = ""
+        wID_Cliente = 0
+        wNombre_Cliente = ""
+
         Me.LblSubtotal.Text = "$ 0,00"
         Me.LblTotal.Text = "$ 0,00"
         Me.LblCantidad.Text = "Cantidad: 0"
@@ -460,19 +508,8 @@ Public Class FrmPOS
     ' COMBO BOX FUNCIONES 
     ' =========================================================
 
-    Private Sub CargarCombosBoxClientesFormaPago()
-        ' 1. Cargar Clientes
-        Dim adpCli As New SqlClient.SqlDataAdapter("exec spu_mostrar_clientes", conexion)
-        Dim dsCli As New DataSet
-        dsCli.Tables.Add("Clientes")
-        adpCli.Fill(dsCli.Tables("Clientes"))
-
-        ' Suponiendo que tu ComboBox de cliente se llama ComboBoxCliente
-        Me.CB_Clientes.DataSource = dsCli.Tables("Clientes")
-        Me.CB_Clientes.DisplayMember = "razon_social"
-        Me.CB_Clientes.ValueMember = "id_cliente"
-
-        ' 2. Cargar Formas de Pago
+    Private Sub CargarComboFormaPago()
+        ' Cargar Formas de Pago
         Dim adpFP As New SqlClient.SqlDataAdapter("exec spu_mostrar_forma_pago", conexion)
         Dim dsFP As New DataSet
         dsFP.Tables.Add("FormaPago")
@@ -483,6 +520,28 @@ Public Class FrmPOS
         Me.CB_FormaPago.DisplayMember = "DESCRIPCION_FORMA_PAGO"
         Me.CB_FormaPago.ValueMember = "id_forma_pago"
 
+    End Sub
+
+    ' =========================================================
+    ' BUSCAR CLIENTE - Abre Clientes en modo selección y trae el elegido
+    ' =========================================================
+    Private Sub BtnBuscarCliente_Click(sender As Object, e As EventArgs) Handles BtnBuscarCliente.Click
+        ' Limpio lo que haya quedado de una búsqueda anterior
+        wID_Cliente = 0
+        wNombre_Cliente = ""
+
+        ' Le aviso a Clientes que lo abro para elegir, no para gestionar
+        wflag = 4
+        Dim frm As New FrmClientes()
+        frm.ShowDialog()
+
+        ' Si volvió con un cliente elegido, lo muestro en la caja
+        If wID_Cliente <> 0 Then
+            Me.TxtClienteSeleccionado.Text = wNombre_Cliente
+        End If
+
+        ' Reset de la variable de control
+        wflag = 0
     End Sub
 
     Private Sub BtnGenerarComprobante_Click(sender As Object, e As EventArgs)
@@ -549,13 +608,19 @@ Public Class FrmPOS
             Try
                 Dim indice As Integer = Me.DgvCarritoProductos.CurrentRow.Index
                 Dim filaCarrito As DataRow = dtCarrito.Rows(indice)
-                Dim stockMaximo As Decimal = Convert.ToDecimal(filaCarrito("STOCK"))
-
-                ' Validar stock (stock guardado + lo que ya tenía asignado en este renglón)
+                ' El stock del renglón es el disponible; sumando la cantidad actual se obtiene el real
                 Dim cantidadAnterior As Integer = Convert.ToInt32(filaCarrito("CANTIDAD"))
+                Dim stockMaximo As Decimal = Convert.ToDecimal(filaCarrito("STOCK")) + cantidadAnterior
 
-                ' Actualizar la cantidad en el DataTable
+                ' Validar que la nueva cantidad no supere el stock real
+                If nuevaCantidad > stockMaximo Then
+                    MsgBox("Atención: El máximo para este producto es " & stockMaximo & ".", MsgBoxStyle.Exclamation, "Stock Insuficiente")
+                    Exit Sub
+                End If
+
+                ' Actualizar la cantidad y el stock disponible del renglón
                 filaCarrito("CANTIDAD") = nuevaCantidad
+                filaCarrito("STOCK") = stockMaximo - nuevaCantidad
 
                 ' Recalcular totales y actualizr el stock de la grilla superior
                 CalcularTotales()

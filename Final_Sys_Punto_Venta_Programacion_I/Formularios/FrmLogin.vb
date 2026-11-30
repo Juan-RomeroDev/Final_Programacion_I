@@ -34,7 +34,7 @@ Public Class FrmLogin
                 wID_UsuarioLogueado = Convert.ToInt32(Me.dgvUsuarios.CurrentRow.Cells(0).Value)
                 wNombre_UsuarioLogueado = Me.dgvUsuarios.CurrentRow.Cells(1).Value.ToString()
 
-                ' Abrimos el menú principal y ocultamos el login
+                ' Abre el menú principal y ocultamos el login
                 Dim frm As New FrmMain
                 frm.Show()
                 Me.Hide()
@@ -46,22 +46,4 @@ Public Class FrmLogin
         End If
     End Sub
 
-    ' EVENTO: DOBLE CLIC EN LA GRILLA DE USUARIOS
-    Private Sub dgvUsuarios_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvUsuarios.CellDoubleClick
-        If wflag = 3 Then ' Usá el número de bandera que prefieras para identificar que estás buscando un usuario
-            wID_UsuarioLogueado = Convert.ToInt32(Me.dgvUsuarios.CurrentRow.Cells(0).Value)
-            wNombre_UsuarioLogueado = Me.dgvUsuarios.CurrentRow.Cells(1).Value.ToString()
-            Me.Close()
-        End If
-    End Sub
-
-    ' EVENTO: APRETAR LA TECLA ENTER EN LA GRILLA
-    Private Sub dgvUsuarios_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvUsuarios.KeyDown
-        If wflag = 3 AndAlso e.KeyCode = Keys.Enter Then
-            e.SuppressKeyPress = True ' Evita el sonido de error de Windows
-            wID_UsuarioLogueado = Convert.ToInt32(Me.dgvUsuarios.CurrentRow.Cells(0).Value)
-            wNombre_UsuarioLogueado = Me.dgvUsuarios.CurrentRow.Cells(1).Value.ToString()
-            Me.Close()
-        End If
-    End Sub
 End Class

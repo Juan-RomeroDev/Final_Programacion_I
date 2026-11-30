@@ -1,7 +1,4 @@
-﻿Imports System.Drawing.Imaging
-Imports sys_banco_izo.clases
-
-Public Class frmLocalidades
+﻿Public Class frmLocalidades
     'FUNCION MODO EDICION PARA ACTIVAR O DESACTIVAR BOTONES DE MODIFICACION Y ELIMINACION 
     Private modoEdicion As Boolean = False ' Variable para controlar el modo de edición
     Private Sub frmLocalidades_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -44,6 +41,7 @@ Public Class frmLocalidades
     Private Sub dgvLocalidades_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvLocalidades.CellDoubleClick
         If wflag = 1 Then ' LO ESTOY LLAMANDO DESDE CLIENTES, ASÍ QUE ME INTERESA EL DOBLE CLIC
             wCP = Me.dgvLocalidades.CurrentRow.Cells(0).Value
+            wNombre_Localidad = Me.dgvLocalidades.CurrentRow.Cells(1).Value.ToString()
             Me.Close()
         End If
     End Sub
@@ -53,6 +51,7 @@ Public Class frmLocalidades
         If wflag = 1 Then ' LO ESTOY LLAMANDO DESDE CLIENTES, ASÍ QUE ME INTERESA EL ENTER
             If e.KeyCode = Keys.Enter Then
                 wCP = Me.dgvLocalidades.CurrentRow.Cells(0).Value
+                wNombre_Localidad = Me.dgvLocalidades.CurrentRow.Cells(1).Value.ToString()
                 Me.Close()
             End If
         End If

@@ -20,7 +20,7 @@ Public Class FrmPOS
     End Sub
 
     ' =========================================================
-    ' VARIABLES Y FUNCION PARA CARRITO
+    ' VARIABLES Y FUNCION PARA CARRITO 
     ' =========================================================
 
     ' La subrutina de inicialización va independiente
@@ -42,7 +42,7 @@ Public Class FrmPOS
 
 
     ' =========================================================
-    ' FUNCIONES
+    ' FUNCIONES 
     ' =========================================================
 
     Private Sub llenarProductos()
@@ -55,20 +55,42 @@ Public Class FrmPOS
         ds.Tables.Add("BuscarProductos")
         adp.Fill(ds.Tables("BuscarProductos"))
 
-        ' Asigno los datos a la grilla
-        Me.dgvBusquedaProductosPOS.DataSource = ds.Tables("BuscarProductos")
+        Dim dtProds As DataTable = ds.Tables("BuscarProductos")
 
-        ' FORMATO DE LA GRILLA
-        ' Acá solo tengo 6 columnas, así que no hace falta ocultar nada
+        ' =========================================================
+        ' DESCONTAR EN TIEMPO REAL LO QUE ESTÁ EN EL CARRITO
+        ' =========================================================
+        If dtCarrito IsNot Nothing AndAlso dtCarrito.Columns.Contains("ID_PRODUCTO") AndAlso dtCarrito.Rows.Count > 0 Then
+            For Each rowProd As DataRow In dtProds.Rows
+                Dim idProdProd As Integer = Convert.ToInt32(rowProd("ID_PRODUCTO"))
+
+                Dim cantEnCarrito As Decimal = 0
+                For Each rowCar As DataRow In dtCarrito.Rows
+                    If Convert.ToInt32(rowCar("ID_PRODUCTO")) = idProdProd Then
+                        cantEnCarrito += Convert.ToDecimal(rowCar("CANTIDAD"))
+                    End If
+                Next
+
+                Dim stockOriginal As Decimal = Convert.ToDecimal(rowProd("STOCK"))
+                rowProd("STOCK") = stockOriginal - cantEnCarrito
+            Next
+        End If
+        ' =========================================================
+
+        ' Asigno los datos actualizados a la grilla
+        Me.dgvBusquedaProductosPOS.DataSource = dtProds
+
+
 
         ' Hace que la grilla ocupe todo el ancho sin scroll horizontal
         Me.dgvBusquedaProductosPOS.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
 
+        ' FORMATO DE LA GRILLA 
         ' ORDEN ESTRICTO DE SQL
         Me.dgvBusquedaProductosPOS.Columns(0).FillWeight = 40   ' ID_PRODUCTO
         Me.dgvBusquedaProductosPOS.Columns(1).FillWeight = 160  ' DESCRIPCION
         Me.dgvBusquedaProductosPOS.Columns(2).FillWeight = 50   ' PRECIO
-        Me.dgvBusquedaProductosPOS.Columns(3).FillWeight = 120  ' STOCK
+        Me.dgvBusquedaProductosPOS.Columns(3).FillWeight = 120  ' STOCK 
 
         Me.dgvBusquedaProductosPOS.Columns(0).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Me.dgvBusquedaProductosPOS.Columns(1).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -97,7 +119,7 @@ Public Class FrmPOS
     End Function
 
     ' =========================================================
-    ' CONVERSION DE VARIABLE PARA INSERTAR EN EL CARRITO
+    ' CONVERSION DE VARIABLE PARA INSERTAR EN EL CARRITO 
     ' =========================================================
 
     Private Sub dgvBusquedaProductosPOS_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvBusquedaProductosPOS.CellDoubleClick
@@ -176,26 +198,26 @@ Public Class FrmPOS
     Private Sub dgvBusquedaProductosPOS_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvBusquedaProductosPOS.KeyDown
         ' Verificamos si se presionó la tecla Enter
         If e.KeyCode = Keys.Enter Then
-            ' Evitamos el sonido predeterminado de Windows y el salto de línea de la grilla
+            ' Evitr el sonido predeterminado de Windows y el salto de línea de la grilla
             e.SuppressKeyPress = True
 
-            ' Validamos que haya una fila seleccionada
+            ' Validar que haya una fila seleccionada
             If Me.dgvBusquedaProductosPOS.CurrentRow IsNot Nothing AndAlso Me.dgvBusquedaProductosPOS.CurrentRow.Index >= 0 Then
                 Dim rowIndex As Integer = Me.dgvBusquedaProductosPOS.CurrentRow.Index
 
-                ' Extraemos los datos de la fila seleccionada
+                ' Extraer los datos de la fila seleccionada
                 Dim idProducto As Integer = Convert.ToInt32(Me.dgvBusquedaProductosPOS.Rows(rowIndex).Cells(0).Value)
                 Dim descripcion As String = Me.dgvBusquedaProductosPOS.Rows(rowIndex).Cells(1).Value.ToString()
                 Dim precio As Decimal = Convert.ToDecimal(Me.dgvBusquedaProductosPOS.Rows(rowIndex).Cells(2).Value)
                 Dim stock As Decimal = Convert.ToDecimal(Me.dgvBusquedaProductosPOS.Rows(rowIndex).Cells(3).Value)
 
-                ' Validación rápida de stock general
+                ' Validar rápida de stock general
                 If stock <= 0 Then
                     MsgBox("Atención: El producto seleccionado no cuenta con stock disponible.", MsgBoxStyle.Exclamation, "Sin Stock")
                     Exit Sub
                 End If
 
-                ' Leemos la cantidad escrita en el TextBox (si está vacío o no es número, por defecto asignamos 1)
+                ' Leer la cantidad escrita en el TextBox (si está vacío o no es número, por defecto asignamos 1)
                 Dim cantidad As Integer = 1
                 If Me.TxtCantidad.Text.Trim() <> "" AndAlso IsNumeric(Me.TxtCantidad.Text.Trim()) Then
                     cantidad = Convert.ToInt32(Me.TxtCantidad.Text.Trim())
@@ -216,18 +238,18 @@ Public Class FrmPOS
                 ' Inyectamos los datos en la tabla temporal del carrito con la cantidad especificada
                 dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock)
 
-                ' Recalculamos los totales generales y actualizamos el stock superior al instante
+                ' Recalcular los totales generales y actualizar el stock superior al instante
                 CalcularTotales()
                 llenarProductos()
 
-                ' Reseteamos la caja de cantidad a 1 y devolvemos el foco para seguir buscando y vendiendo rápido
+                ' Resetear la caja de cantidad a 1 y devolver el foco para seguir buscando y vendiendo rápido
                 Me.TxtCantidad.Text = "1"
                 Me.TxtCantidad.SelectAll()
             End If
         End If
     End Sub
 
-    ' CALCULAR TOTAL DEL CARRITO
+    ' CALCULAR TOTAL DEL CARRITO 
     Private Sub CalcularTotales()
         Dim subtotalGeneral As Decimal = 0
 
@@ -399,10 +421,12 @@ Public Class FrmPOS
 
         ' Regeneramos el próximo N° de venta
         Me.Lbl_Venta_N.Text = "Venta N°: " & generarIdVenta().ToString()
+
+        llenarProductos()
     End Sub
 
     ' =========================================================
-    ' BUSCAR TXT
+    ' BUSCAR TXT  
     ' =========================================================
     Private Sub TxtBuscarProducto_TextChanged(sender As Object, e As EventArgs) Handles TxtBuscarProducto.TextChanged
         Dim descpBuscado As String = Me.TxtBuscarProducto.Text.Trim()
@@ -433,7 +457,7 @@ Public Class FrmPOS
     End Sub
 
     ' =========================================================
-    ' COMBO BOX FUNCIONES
+    ' COMBO BOX FUNCIONES 
     ' =========================================================
 
     Private Sub CargarCombosBoxClientesFormaPago()
@@ -545,5 +569,4 @@ Public Class FrmPOS
             End Try
         End If
     End Sub
-
 End Class

@@ -1,7 +1,4 @@
-﻿Imports System.Drawing.Imaging
-Imports sys_banco_izo.clases
-
-Public Class FrmFormaDePago
+﻿Public Class FrmFormaDePago
     'FUNCION MODO EDICION PARA ACTIVAR O DESACTIVAR BOTONES DE MODIFICACION Y ELIMINACION 
     Private modoEdicion As Boolean = False ' Variable para controlar el modo de edición
     Private Sub FrmFormaDePago_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -205,7 +202,7 @@ Public Class FrmFormaDePago
             Catch ex As SqlClient.SqlException
                 ' El código 547 es el error específico de SQL cuando hay datos enlazados
                 If ex.Number = 547 Then
-                    MsgBox("No se puede eliminar esta forma de pago porque hay clientes registrados en ella. Primero debe modificar a esos clientes.", MsgBoxStyle.Critical, "Acción denegada")
+                    MsgBox("No se puede eliminar esta forma de pago porque hay ventas registradas con ella. Primero debe modificar o eliminar esas ventas.", MsgBoxStyle.Critical, "Acción denegada")
                 Else
                     MsgBox("Error de base de datos: " & ex.Message)
                 End If

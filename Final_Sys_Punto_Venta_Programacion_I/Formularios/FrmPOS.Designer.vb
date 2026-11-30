@@ -35,7 +35,8 @@ Partial Class FrmPOS
         Me.Label8 = New System.Windows.Forms.Label()
         Me.BtnQuitarRenglon = New System.Windows.Forms.Button()
         Me.BtnFinalizarVenta = New System.Windows.Forms.Button()
-        Me.CB_Clientes = New System.Windows.Forms.ComboBox()
+        Me.TxtClienteSeleccionado = New System.Windows.Forms.TextBox()
+        Me.BtnBuscarCliente = New System.Windows.Forms.Button()
         Me.CB_FormaPago = New System.Windows.Forms.ComboBox()
         Me.BtnCancelarVenta = New System.Windows.Forms.Button()
         Me.LblUsuario = New System.Windows.Forms.Label()
@@ -189,13 +190,25 @@ Partial Class FrmPOS
         Me.BtnFinalizarVenta.Text = "Finalizar Venta"
         Me.BtnFinalizarVenta.UseVisualStyleBackColor = False
         '
-        'CB_Clientes
+        'TxtClienteSeleccionado
         '
-        Me.CB_Clientes.FormattingEnabled = True
-        Me.CB_Clientes.Location = New System.Drawing.Point(704, 47)
-        Me.CB_Clientes.Name = "CB_Clientes"
-        Me.CB_Clientes.Size = New System.Drawing.Size(175, 21)
-        Me.CB_Clientes.TabIndex = 119
+        Me.TxtClienteSeleccionado.Location = New System.Drawing.Point(704, 47)
+        Me.TxtClienteSeleccionado.Name = "TxtClienteSeleccionado"
+        Me.TxtClienteSeleccionado.ReadOnly = True
+        Me.TxtClienteSeleccionado.Size = New System.Drawing.Size(175, 20)
+        Me.TxtClienteSeleccionado.TabIndex = 119
+        Me.TxtClienteSeleccionado.TabStop = False
+        '
+        'BtnBuscarCliente
+        '
+        Me.BtnBuscarCliente.BackColor = System.Drawing.Color.Khaki
+        Me.BtnBuscarCliente.Font = New System.Drawing.Font("Nirmala Text", 11.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.BtnBuscarCliente.Location = New System.Drawing.Point(885, 44)
+        Me.BtnBuscarCliente.Name = "BtnBuscarCliente"
+        Me.BtnBuscarCliente.Size = New System.Drawing.Size(126, 28)
+        Me.BtnBuscarCliente.TabIndex = 121
+        Me.BtnBuscarCliente.Text = "Buscar Cliente"
+        Me.BtnBuscarCliente.UseVisualStyleBackColor = False
         '
         'CB_FormaPago
         '
@@ -223,7 +236,7 @@ Partial Class FrmPOS
         Me.LblUsuario.BackColor = System.Drawing.Color.Transparent
         Me.LblUsuario.Font = New System.Drawing.Font("Nirmala Text", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.LblUsuario.ForeColor = System.Drawing.Color.White
-        Me.LblUsuario.Location = New System.Drawing.Point(907, 47)
+        Me.LblUsuario.Location = New System.Drawing.Point(881, 10)
         Me.LblUsuario.Name = "LblUsuario"
         Me.LblUsuario.Size = New System.Drawing.Size(73, 21)
         Me.LblUsuario.TabIndex = 125
@@ -420,7 +433,8 @@ Partial Class FrmPOS
         Me.Controls.Add(Me.LblUsuario)
         Me.Controls.Add(Me.BtnCancelarVenta)
         Me.Controls.Add(Me.CB_FormaPago)
-        Me.Controls.Add(Me.CB_Clientes)
+        Me.Controls.Add(Me.BtnBuscarCliente)
+        Me.Controls.Add(Me.TxtClienteSeleccionado)
         Me.Controls.Add(Me.BtnFinalizarVenta)
         Me.Controls.Add(Me.BtnQuitarRenglon)
         Me.Controls.Add(Me.TxtBuscarProducto)
@@ -453,7 +467,8 @@ Partial Class FrmPOS
     Friend WithEvents Label8 As Label
     Friend WithEvents BtnQuitarRenglon As Button
     Friend WithEvents BtnFinalizarVenta As Button
-    Friend WithEvents CB_Clientes As ComboBox
+    Friend WithEvents TxtClienteSeleccionado As TextBox
+    Friend WithEvents BtnBuscarCliente As Button
     Friend WithEvents CB_FormaPago As ComboBox
     Friend WithEvents BtnCancelarVenta As Button
     Friend WithEvents LblUsuario As Label

@@ -201,7 +201,7 @@
             Catch ex As SqlClient.SqlException
                 ' El código 547 es el error específico de SQL cuando hay datos enlazados
                 If ex.Number = 547 Then
-                    MsgBox("No se puede eliminar este rubro porque hay clientes registrados en él. Primero debe modificar a esos clientes.", MsgBoxStyle.Critical, "Acción denegada")
+                    MsgBox("No se puede eliminar este rubro porque hay productos asociados a él. Primero debe modificar o eliminar esos productos.", MsgBoxStyle.Critical, "Acción denegada")
                 Else
                     MsgBox("Error de base de datos: " & ex.Message)
                 End If

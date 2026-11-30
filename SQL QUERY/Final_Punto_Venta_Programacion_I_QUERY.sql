@@ -335,11 +335,11 @@ AS
 BEGIN 
 	SELECT 
 		productos.id_producto AS ID_PRODUCTO,
-		productos.descripcion AS PRODUCTO,
+		productos.descripcion AS DESCRIPCION,
 		productos.precio AS PRECIO, 
 		productos.stock AS STOCK,
 		rubros.id_rubro AS ID_RUBRO,
-		rubros.descrip_rubro AS RUBRO
+		rubros.descrip_rubro AS DESCRIPCION_RUBRO
 	FROM productos 
 	INNER JOIN rubros ON productos.id_rubro = rubros.id_rubro
 	WHERE productos.descripcion LIKE '%' + @descripcion + '%';
@@ -1037,51 +1037,22 @@ GO
 -- ============================================
 -- INSERT PARA PROBAR  Final_Punto_Venta_Programacion_I 
 -- ============================================
+-- 1) Rubros (primero, por la FK). id_rubro no es IDENTITY.
+INSERT INTO rubros (id_rubro, descrip_rubro) VALUES
+(4, 'Pollería'),
+(5, 'Carnicería'),
+(6, 'Panadería'),
+(7, 'Verdulería');
 
--- Primero las tablas "padre" y después las que las referencian (por las FK)
-
--- TABLA LOCALIDADES 
-INSERT INTO localidades (cp, localidad) VALUES (1000, 'CABA'), (1704, 'Ramos Mejía'), (1708, 'Morón');
-
--- TABLA RUBROS
-INSERT INTO rubros (id_rubro, descrip_rubro) VALUES (1, 'Almacén'), (2, 'Bebidas'), (3, 'Limpieza');
-
--- TABLA FORMA DE PAGO 
-INSERT INTO forma_de_pago (id_forma_pago, descrip_forma_pago) VALUES (1, 'Efectivo'), (2, 'Tarjeta'), (3, 'Transferencia');
-
--- TABLA USUARIOS
-INSERT INTO usuarios (id_usuario, usuario, psw) VALUES (1, 'admin', '1234');
-
--- TABLA CLIENTES 
-INSERT INTO clientes (id_cliente, razon_social, cp, mail, telefono) VALUES 
-(1, 'Consumidor Final', 1000, NULL, NULL),
-(2, 'Juan Pérez', 1704, 'juan@mail.com', '1155551234');
-
--- TABLA PRODUCTOS
-INSERT INTO productos (id_producto, descripcion, precio, stock, id_rubro) VALUES 
-(1, 'Fideos 500g', 1500, 50, 1),
-(2, 'Arroz 1kg', 1800, 40, 1),
-(3, 'Gaseosa 1.5L', 2200, 30, 2),
-(4, 'Agua 2L', 1200, 60, 2),
-(5, 'Lavandina 1L', 1000, 25, 3);
-
-INSERT INTO usuarios (id_usuario, usuario, psw) VALUES (2, 'Juan', '4567'), (3, 'Marcelo', '8901');
-
-
--- Nuevos productos en Almacén (Rubro 1)
-EXEC spu_alta_producto 6, 'Yerba Mate 1kg', 3500.00, 100.000, 1;
-EXEC spu_alta_producto 7, 'Aceite de Girasol 1.5L', 2800.00, 80.000, 1;
-
--- Nuevos productos en Bebidas (Rubro 2)
-EXEC spu_alta_producto 8, 'Cerveza Lata 473ml', 1800.00, 150.000, 2;
-EXEC spu_alta_producto 9, 'Jugo en Polvo', 450.00, 200.000, 2;
-
--- Nuevos productos en Limpieza (Rubro 3)
-EXEC spu_alta_producto 10, 'Detergente 500ml', 1600.00, 90.000, 3;
-EXEC spu_alta_producto 11, 'Esponja Multiuso', 600.00, 150.000, 3;
-
-UPDATE productos SET stock = stock + 50.000 WHERE id_producto = 1; -- Fideos 500g
-UPDATE productos SET stock = stock + 40.000 WHERE id_producto = 2; -- Arroz 1kg
-UPDATE productos SET stock = stock + 30.000 WHERE id_producto = 3; -- Gaseosa 1.5L
-UPDATE productos SET stock = stock + 60.000 WHERE id_producto = 4; -- Agua 2L
-UPDATE productos SET stock = stock + 25.000 WHERE id_producto = 5; -- Lavandina 1L
+-- 2) Productos
+INSERT INTO productos (id_producto, descripcion, precio, stock, id_rubro) VALUES
+(12,  'Pollo entero',       4500.00,  10.000, 4),
+(13,  'Bife de chorizo',   12000.00,   5.000, 5),
+(14,  'Pan francés',        2800.00,   3.000, 6),
+(15,  'Tomate perita',      1800.00,   0.000, 7),
+(16,  'Pata muslo',         3800.00,  20.000, 4),
+(17,  'Milanesa de pollo',  5200.00,  15.000, 4),
+(18,  'Asado',             10500.00,  12.500, 5),
+(19,  'Papa',               1200.00,  30.000, 4),
+(20,  'Fideos spaghetti',   1500.00,  25.000, 5),
+(21, 'Yerba mate 1kg',     6800.00,   8.000, 5);

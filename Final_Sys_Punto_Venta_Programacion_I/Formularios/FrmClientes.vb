@@ -54,6 +54,8 @@
 
     Private Sub dgvClientes_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvClientes.CellDoubleClick
         If wflag = 4 Then ' 4 ES LA SEÑAL DE CLIENTES
+            ' Si no hay filas, no hay nada que devolver
+            If Me.dgvClientes.CurrentRow Is Nothing Then Exit Sub
             wID_Cliente = Me.dgvClientes.CurrentRow.Cells(0).Value
             wNombre_Cliente = Me.dgvClientes.CurrentRow.Cells(1).Value.ToString()
             Me.Close()
@@ -64,6 +66,8 @@
     Private Sub dgvClientes_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvClientes.KeyDown
         If wflag = 4 And e.KeyCode = Keys.Enter Then
             e.SuppressKeyPress = True
+            ' Si no hay filas, no hay nada que devolver
+            If Me.dgvClientes.CurrentRow Is Nothing Then Exit Sub
             wID_Cliente = Me.dgvClientes.CurrentRow.Cells(0).Value
             wNombre_Cliente = Me.dgvClientes.CurrentRow.Cells(1).Value.ToString()
             Me.Close()
@@ -74,7 +78,7 @@
         ' Verificacion si apreto Enter para abrir la pantalla de Localidades
         If e.KeyCode = Keys.Enter Then
 
-            ' Esto evita que suene el "Tilin" de error de Windows al apretar Enter
+            ' Esto evita que suene el ruido de error de Windows al apretar Enter
             e.SuppressKeyPress = True
 
             ' Indica que se está buscando una Localidad para el Cliente
@@ -87,12 +91,13 @@
             ' Suspension del binding para evitar que se actualice la interfaz 
             If wCP <> 0 Then
                 Me.TxtCPCLiente.Text = wCP
-                Me.LblCPFiltrado.Text = wCP
+                Me.LblCPFiltrado.Text = wNombre_Localidad
             End If
 
             ' Reset a las variables de control 
             wflag = 0
             wCP = 0
+            wNombre_Localidad = ""
         End If
     End Sub
 
@@ -337,12 +342,13 @@
         'Suspender el binding para evitar que se actualice la interfaz mientras asignamos los valores
         If wCP <> 0 Then
             Me.TxtCPCLiente.Text = wCP ' Asigna la localidad seleccionada a la caja de texto
-            Me.LblCPFiltrado.Text = wCP
+            Me.LblCPFiltrado.Text = wNombre_Localidad
         End If
 
         'Reset a las variables de control para que no afecten futuras operaciones
         wflag = 0
         wCP = 0
+        wNombre_Localidad = ""
     End Sub
 
     Private Sub BtnGestionarClientes_Click(sender As Object, e As EventArgs) Handles BtnGestionarClientes.Click

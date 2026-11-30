@@ -2,10 +2,6 @@
     'FUNCION MODO EDICION PARA ACTIVAR O DESACTIVAR BOTONES DE MODIFICACION Y ELIMINACION 
     Private modoEdicion As Boolean = False ' Variable para controlar el modo de edición
 
-    ' Listado completo de productos (spu_mostrar_productos). Los buscadores muestran otros resultados
-    ' en la grilla, pero al hacer clic en una fila siempre completo las cajas desde este listado.
-    Private dtProductos As DataTable
-
     Private Sub FrmProductos_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AbrirConexion()
         llenarProductos()

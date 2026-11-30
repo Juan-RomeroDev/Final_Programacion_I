@@ -1,8 +1,4 @@
-﻿Imports System.Runtime.InteropServices.WindowsRuntime
-Imports System.Runtime.Remoting.Messaging
-Imports System.Security.Cryptography.X509Certificates
-
-Module Clases
+﻿Module Clases
 
     ' =========================================================
     ' CLASE CLIENTES 
@@ -15,19 +11,6 @@ Module Clases
         Public cp As Integer
         Public email As String
         Public telefono As String
-    End Class
-
-    ' =========================================================
-    ' CLASE DETALLE VENTAS 
-    ' =========================================================
-
-    Class DetalleVentas
-        Public id_venta As Integer
-        Public id_producto As Integer
-        Public id_fila As Integer
-        Public precio As Decimal
-        Public cantidad As Decimal
-        Public precio_r As Decimal
     End Class
 
     ' =========================================================
