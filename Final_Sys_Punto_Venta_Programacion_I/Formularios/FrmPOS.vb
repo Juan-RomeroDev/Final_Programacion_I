@@ -474,7 +474,7 @@ Public Class FrmPOS
     End Sub
 
     ' =========================================================
-    ' BUSCAR TXT  
+    ' BUSCAR TXT PRODUCTO 
     ' =========================================================
     Private Sub TxtBuscarProducto_TextChanged(sender As Object, e As EventArgs) Handles TxtBuscarProducto.TextChanged
         Dim descpBuscado As String = Me.TxtBuscarProducto.Text.Trim()

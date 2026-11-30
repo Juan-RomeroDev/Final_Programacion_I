@@ -204,12 +204,6 @@
     <Compile Include="Formularios\FrmVentas.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormulariosImprimir\FrmImprimir_Localidades.Designer.vb">
-      <DependentUpon>FrmImprimir_Localidades.vb</DependentUpon>
-    </Compile>
-    <Compile Include="FormulariosImprimir\FrmImprimir_Localidades.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Modulos\Clases.vb" />
     <Compile Include="Modulos\Conectar.vb" />
     <Compile Include="Formularios\FrmMain.vb">
@@ -251,9 +245,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormulariosImprimir\FrmImprimir_Clientes.resx">
       <DependentUpon>FrmImprimir_Clientes.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormulariosImprimir\FrmImprimir_Localidades.resx">
-      <DependentUpon>FrmImprimir_Localidades.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormulariosImprimir\FrmImprimir_Productos.resx">
       <DependentUpon>FrmImprimir_Productos.vb</DependentUpon>
