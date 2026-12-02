@@ -294,6 +294,30 @@ END;
 GO	
 
 -- ============================================
+-- BUSCAR CLIENTE X CLIENTE  
+-- ============================================
+
+USE Final_Punto_Venta_Programacion_I;
+GO
+
+CREATE PROCEDURE spu_buscar_cliente_X_cliente
+    @razon_social NVARCHAR(60)
+AS
+BEGIN
+    SELECT
+        clientes.id_cliente AS ID_CLIENTE,
+        clientes.razon_social AS RAZON_SOCIAL,
+        clientes.cp AS CP,
+        localidades.localidad AS LOCALIDAD,
+        clientes.mail AS MAIL,
+        clientes.telefono AS TELEFONO
+    FROM clientes
+    INNER JOIN localidades ON clientes.cp = localidades.cp
+    WHERE clientes.razon_social LIKE '%' + @razon_social + '%';
+END;
+GO
+
+-- ============================================
 -- BUSCAR FORMA PAGO --PANTALLA 20/10/26
 -- ============================================
 GO

@@ -28,7 +28,7 @@
             Me.TxtTelefono.Text = Me.dgvClientes.Rows(e.RowIndex).Cells(5).Value.ToString()
 
 
-            ' 2. ¿El usuario apretó "Gestionar Clientes" antes?
+            ' ¿El usuario apretó "Gestionar Clientes" antes?
             If modoEdicion = True Then
                 ' Paso 4: Bloqueando Alta y desbloqueando Modifica y Baja
                 Me.btnAltaCliente.Enabled = False
