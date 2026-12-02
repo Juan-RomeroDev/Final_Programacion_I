@@ -547,6 +547,31 @@ Public Class FrmPOS
         wflag = 0
     End Sub
 
+    ' BUSCAR CLIENTE CON ENTER EN LA CAJA DEL CLIENTE
+    Private Sub TxtClienteSeleccionado_KeyDown(sender As Object, e As KeyEventArgs) Handles TxtClienteSeleccionado.KeyDown
+        If e.KeyCode = Keys.Enter Then
+            e.SuppressKeyPress = True
+
+            ' Se limpia lo que haya quedado de una búsqueda anterior
+            wID_Cliente = 0
+            wNombre_Cliente = ""
+
+            ' Le aviso a Clientes que lo abro para elegir
+            wflag = 4
+            ' Abro el formulario de clientes
+            Dim frm As New FrmClientes()
+            frm.ShowDialog()
+
+            ' Si volvió con un cliente elegido, se muestra en la caja
+            If wID_Cliente <> 0 Then
+                Me.TxtClienteSeleccionado.Text = wNombre_Cliente
+            End If
+
+            ' Reset de la variable de control
+            wflag = 0
+        End If
+    End Sub
+
     ' =========================================================
     ' 8. BUSCAR TXT PRODUCTO 
     ' =========================================================
