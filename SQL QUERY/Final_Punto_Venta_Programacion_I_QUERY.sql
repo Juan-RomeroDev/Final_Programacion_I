@@ -1028,7 +1028,7 @@ CREATE PROCEDURE spu_backup_full
 AS
 BEGIN
     DECLARE @MyFileName VARCHAR(1000)
-    SELECT @MyFileName = 'C:\Proyectos_Izo\TI\BD\Backup\Final_Punto_Venta\Punto_Venta_Final.bak'
+     SELECT @MyFileName = 'C:\Proyectos_Izo\TI\BD\Backup\Final_Punto_Venta\Punto_Venta_Final_' + FORMAT(GETDATE(), 'yyyyMMdd_HHmmss') + '.bak'
     BACKUP DATABASE Final_Punto_Venta_Programacion_I 
     TO DISK = @MyFileName
 END;
@@ -1056,3 +1056,4 @@ INSERT INTO productos (id_producto, descripcion, precio, stock, id_rubro) VALUES
 (19,  'Papa',               1200.00,  30.000, 4),
 (20,  'Fideos spaghetti',   1500.00,  25.000, 5),
 (21, 'Yerba mate 1kg',     6800.00,   8.000, 5);
+
