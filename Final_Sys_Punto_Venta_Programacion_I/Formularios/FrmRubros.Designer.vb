@@ -138,7 +138,7 @@ Partial Class FrmRubros
         'BtnAtrasRubros
         '
         Me.BtnAtrasRubros.Font = New System.Drawing.Font("Nirmala Text", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.BtnAtrasRubros.Location = New System.Drawing.Point(-2, -1)
+        Me.BtnAtrasRubros.Location = New System.Drawing.Point(-1, -1)
         Me.BtnAtrasRubros.Name = "BtnAtrasRubros"
         Me.BtnAtrasRubros.Size = New System.Drawing.Size(87, 30)
         Me.BtnAtrasRubros.TabIndex = 81

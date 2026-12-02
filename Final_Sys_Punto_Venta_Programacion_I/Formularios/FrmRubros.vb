@@ -61,7 +61,7 @@
 
     ' Bloquea los cuadros de texto y vuelve al modo lectura/alta inicial
     Private Sub Bloquear()
-        ' Paso 5: La grilla/formulario vuelve a estar toda bloqueada
+        ' La grilla/formulario vuelve a estar toda bloqueada
         Me.TxtIDRubro.Enabled = False
         Me.TxtDescripcionRubro.Enabled = False
 
@@ -119,7 +119,7 @@
         Me.dgvRubros.Columns(0).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Me.dgvRubros.Columns(1).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        Bloquear() ' <--- ¡Acá cierro el ciclo del Paso 5
+        Bloquear() ' <--- ¡Acá se bloquea
     End Sub
 
     Private Sub generarIdRubro()
@@ -164,7 +164,7 @@
             MsgBox(ex.ToString)
         End Try
 
-        Bloquear() ' <--- ¡Acá cierro el ciclo del Paso 5
+        Bloquear() ' <--- ¡Acá se bloquea 
     End Sub
 
     'FUNCION DAR DE BAJA, ELIMINAR UN RUBRO
@@ -211,7 +211,7 @@
             End Try
         End If
 
-        Bloquear() ' <--- ¡Acá cierro el ciclo del Paso 5
+        Bloquear() ' <--- ¡Acá se bloquea 
     End Sub
 
     ' =========================================================
@@ -260,7 +260,7 @@
         ' Habilito las cajas para que se pueda escribir los datos nuevos
         Me.TxtDescripcionRubro.Enabled = True
 
-        ' Paso 3: El usuario decide escribir para dar de Alta. 
+        ' El usuario decide escribir para dar de Alta. 
         ' Desbloqueo Alta y Bloqueo Modifica y Baja.
         Me.btnAltaRubro.Enabled = True
         Me.btnModificaRubro.Enabled = False

@@ -18,10 +18,10 @@
               <Width>2.5cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.5cm</Width>
+              <Width>2.89688cm</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.5cm</Width>
+              <Width>2.94979cm</Width>
             </TablixColumn>
           </TablixColumns>
           <TablixRows>
@@ -421,7 +421,7 @@
         <Top>2.08703cm</Top>
         <Left>0.89641cm</Left>
         <Height>1.2cm</Height>
-        <Width>15cm</Width>
+        <Width>15.84667cm</Width>
         <Style>
           <Border>
             <Style>None</Style>
@@ -432,7 +432,7 @@
         <Top>1.48703cm</Top>
         <Left>0.89641cm</Left>
         <Height>0cm</Height>
-        <Width>15cm</Width>
+        <Width>15.84667cm</Width>
         <ZIndex>1</ZIndex>
         <Style>
           <Border>
@@ -478,7 +478,7 @@
     <Height>2in</Height>
     <Style />
   </Body>
-  <Width>6.5in</Width>
+  <Width>6.89583in</Width>
   <Page>
     <PageHeight>29.7cm</PageHeight>
     <PageWidth>21cm</PageWidth>

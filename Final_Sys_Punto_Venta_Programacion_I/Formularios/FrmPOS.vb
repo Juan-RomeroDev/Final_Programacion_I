@@ -35,21 +35,22 @@ Public Class FrmPOS
     ' 2. VARIABLES Y FUNCION PARA CARRITO 
     ' =========================================================
 
-    ' La subrutina de inicialización va independiente
+    ' Define las columnas del carrito (dtCarrito) y lo enlaza a la grilla de abajo. Se ejecuta una vez, en el Load.
     Private Sub InicializarCarrito()
+        ' Se crean 6 columnas: ID_PRODUCTO, PRODUCTO, PRECIO, CANTIDAD, STOCK y SUBTOTAL
         dtCarrito.Columns.Add("ID_PRODUCTO", GetType(Integer))
         dtCarrito.Columns.Add("PRODUCTO", GetType(String))
         dtCarrito.Columns.Add("PRECIO", GetType(Decimal))
         dtCarrito.Columns.Add("CANTIDAD", GetType(Integer))
-        dtCarrito.Columns.Add("STOCK", GetType(Decimal)) ' <--- el stock para validaciones
+        dtCarrito.Columns.Add("STOCK", GetType(Decimal)) ' Stock disponible (real menos lo cargado), para validar cantidades
         ' El subtotal se calcula solo multiplicando precio por cantidad
         dtCarrito.Columns.Add("SUBTOTAL", GetType(Decimal), "PRECIO * CANTIDAD")
 
-        ' Vinculamos la tabla a la grilla inferior del carrito
+        ' La grilla muestra la tabla: cualquier cambio en dtCarrito se ve al instante
         Me.DgvCarritoProductos.DataSource = dtCarrito
         Me.DgvCarritoProductos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
 
-        ' Sin orden por encabezado: así la fila de la grilla siempre coincide con la del DataTable
+        ' Sin orden por encabezado, para que la posición (indice) en la grilla coincida con la del DataTable
         For Each columna As DataGridViewColumn In Me.DgvCarritoProductos.Columns
             columna.SortMode = DataGridViewColumnSortMode.NotSortable
         Next
@@ -81,15 +82,22 @@ Public Class FrmPOS
         Me.dgvBusquedaProductosPOS.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
 
         ' FORMATO DE LA GRILLA DEL ORDEN ESTRICTO DE SQL
+        ' Tamaño de columnas 
         Me.dgvBusquedaProductosPOS.Columns(0).FillWeight = 40   ' ID_PRODUCTO
         Me.dgvBusquedaProductosPOS.Columns(1).FillWeight = 160  ' DESCRIPCION
         Me.dgvBusquedaProductosPOS.Columns(2).FillWeight = 50   ' PRECIO
         Me.dgvBusquedaProductosPOS.Columns(3).FillWeight = 120  ' STOCK 
+        Me.dgvBusquedaProductosPOS.Columns(4).FillWeight = 60   ' ID_RUBRO
+        Me.dgvBusquedaProductosPOS.Columns(5).FillWeight = 100  ' DESCRIPCION_RUBRO
 
-        Me.dgvBusquedaProductosPOS.Columns(0).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        Me.dgvBusquedaProductosPOS.Columns(1).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        Me.dgvBusquedaProductosPOS.Columns(2).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        Me.dgvBusquedaProductosPOS.Columns(3).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        ' Alineación de columnas
+        Me.dgvBusquedaProductosPOS.Columns(0).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' ID_PRODUCTO
+        Me.dgvBusquedaProductosPOS.Columns(1).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' DESCRIPCION
+        Me.dgvBusquedaProductosPOS.Columns(2).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' PRECIO
+        Me.dgvBusquedaProductosPOS.Columns(3).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' STOCK 
+        Me.dgvBusquedaProductosPOS.Columns(4).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' ID_RUBRO
+        Me.dgvBusquedaProductosPOS.Columns(5).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter ' DESCRIPCION_RUBRO
+
     End Sub
 
     ' =========================================================
@@ -118,9 +126,9 @@ Public Class FrmPOS
     ' Procedimiento 3: LimpiarCarritoYLabels
     ' =========================================================
     Private Sub LimpiarCarritoYLabels()
-        dtCarrito.Clear()
+        dtCarrito.Clear()  ' Borra todas las filas en memoria, conservando las columnas
 
-        ' Limpio el cliente elegido para la próxima venta
+        ' Limpia el cliente elegido para la próxima venta
         Me.TxtClienteSeleccionado.Text = ""
         wID_Cliente = 0
         wNombre_Cliente = ""
@@ -129,7 +137,7 @@ Public Class FrmPOS
         Me.LblTotal.Text = "$ 0,00"
         Me.LblCantidad.Text = "Cantidad: 0"
 
-        ' Regeneramos el próximo N° de venta
+        ' Genera el próximo N° de venta
         Me.Lbl_Venta_N.Text = "Venta N°: " & generarIdVenta().ToString()
 
         llenarProductos()
@@ -153,16 +161,16 @@ Public Class FrmPOS
 
 
     ' =========================================================
-    ' 4. CONVERSION DE VARIABLE PARA INSERTAR EN EL CARRITO 
+    ' 4. CONVERSION DE VARIABLES PARA INSERTAR EN EL CARRITO 
     ' =========================================================
 
     Private Sub dgvBusquedaProductosPOS_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvBusquedaProductosPOS.CellDoubleClick
         If e.RowIndex >= 0 Then
-            ' Extraemos los datos de la fila seleccionada arriba
+            ' Extraemos los datos de la fila seleccionada arriba (la grilla de productos/catalogo) y los convertimos a los tipos correctos
             Dim idProducto As Integer = Convert.ToInt32(Me.dgvBusquedaProductosPOS.Rows(e.RowIndex).Cells(0).Value)
             Dim descripcion As String = Me.dgvBusquedaProductosPOS.Rows(e.RowIndex).Cells(1).Value.ToString()
             Dim precio As Decimal = Convert.ToDecimal(Me.dgvBusquedaProductosPOS.Rows(e.RowIndex).Cells(2).Value)
-            Dim stock As Decimal = Convert.ToDecimal(Me.dgvBusquedaProductosPOS.Rows(e.RowIndex).Cells(3).Value)
+            Dim stock As Decimal = Convert.ToDecimal(Me.dgvBusquedaProductosPOS.Rows(e.RowIndex).Cells(3).Value) ' Stock real de la base de datos
 
             ' ¿Hay Stock? Validación rápida de stock general si el stock es menor o igual 0 Atencion
             If stock <= 0 Then
@@ -170,7 +178,7 @@ Public Class FrmPOS
                 Exit Sub
             End If
 
-            ' Leer la cantidad escrita en el TextBox (si está vacío o no es número, por defecto se asinga 1)
+            ' Leer la cantidad escrita en el TextBox (si está vacío o no es número, por defecto se asigna 1)
             Dim cantidad As Integer = 1
             If Me.TxtCantidad.Text.Trim() <> "" AndAlso IsNumeric(Me.TxtCantidad.Text.Trim()) Then
                 cantidad = Convert.ToInt32(Me.TxtCantidad.Text.Trim()) ' Trim Saca espacios de los costados
@@ -191,8 +199,8 @@ Public Class FrmPOS
                 End If
             Next
 
-            ' Arriba se ve el stock real; si el producto ya está en el carrito,
-            ' el disponible es lo que quedó guardado en su renglón
+            ' Arriba se ve el stock real (data grid, Catalogo Productos); si el producto ya está en el carrito,
+            ' se resta y muestra el stock real nuevo, osea la resta del stock de arriba con el de abajo (stock - cantidad)
             Dim stockDisponible As Decimal = stock
             If filaExistente IsNot Nothing Then
                 stockDisponible = Convert.ToDecimal(filaExistente("STOCK"))
@@ -204,7 +212,7 @@ Public Class FrmPOS
                 Exit Sub
             End If
 
-            ' Si ya está, se suma la cantidad y se descuenta el stock; si no, se agrega con el disponible
+            ' Si ya está el renglon, se suma la cantidad y se descuenta el stock; si no, se agrega con el disponible
             If filaExistente IsNot Nothing Then
                 filaExistente("CANTIDAD") = Convert.ToInt32(filaExistente("CANTIDAD")) + cantidad
                 filaExistente("STOCK") = Convert.ToDecimal(filaExistente("STOCK")) - cantidad
@@ -215,10 +223,8 @@ Public Class FrmPOS
             ' Recalcular los totales generales
             CalcularTotales()
             Me.TxtBuscarProducto.Clear()
-            ' Mantengo la búsqueda escrita al refrescar
-            Me.TxtBuscarProducto_TextChanged(Me.TxtBuscarProducto, EventArgs.Empty)
 
-            ' Reseteo la caja de cantidad a 1 y devuelvo el foco para seguir vendiendo rápido
+            ' Se Resetea la caja de cantidad a 1 y devuelvo el foco para seguir vendiendo rápido
             Me.TxtCantidad.Text = "1"
             Me.TxtCantidad.Focus()
             Me.TxtCantidad.SelectAll()
@@ -320,11 +326,9 @@ Public Class FrmPOS
                     dtCarrito.Rows.Add(idProducto, descripcion, precio, cantidad, stock - cantidad)
                 End If
 
-                ' Recalcular los totales generales y actualizar el stock superior al instante
+                ' Recalcular los totales generales 
                 CalcularTotales()
                 Me.TxtBuscarProducto.Clear()
-                ' Mantengo la búsqueda escrita al refrescar
-                Me.TxtBuscarProducto_TextChanged(Me.TxtBuscarProducto, EventArgs.Empty)
 
                 ' Al refrescar la grilla se pierde la selección, entonces se vuelve a marcar el producto agregado
                 For Each filaGrid As DataGridViewRow In Me.dgvBusquedaProductosPOS.Rows
@@ -379,19 +383,19 @@ Public Class FrmPOS
     ' =========================================================
     Private Sub BtnFinalizarVenta_Click(sender As Object, e As EventArgs) Handles BtnFinalizarVenta.Click
         ' Validaciones previas donde son tres controles seguidos. Si falla uno, avisa y Exit Sub corta antes de tocar la base.
-        ' Que haya al menos una fila en el carrito
+        ' Valida que haya al menos una fila en el carrito
         If dtCarrito.Rows.Count = 0 Then
             MsgBox("El carrito está vacío. Agregue productos antes de finalizar la venta.", MsgBoxStyle.Exclamation, "Carrito Vacío")
             Exit Sub
         End If
 
-        ' Que se haya elegido cliente (wID_Cliente <> 0) y forma de pago
+        ' Valida que se haya elegido cliente (wID_Cliente <> 0) y forma de pago
         If wID_Cliente = 0 OrElse Me.CB_FormaPago.SelectedValue Is Nothing Then
             MsgBox("Debe seleccionar un cliente y una forma de pago.", MsgBoxStyle.Exclamation, "Datos incompletos")
             Exit Sub
         End If
 
-        ' Que haya un usuario logueado (wID_UsuarioLogueado <> 0)
+        ' Valida que haya un usuario logueado (wID_UsuarioLogueado <> 0)
         If wID_UsuarioLogueado = 0 Then
             MsgBox("No hay una sesión de usuario activa. Cierre el sistema y vuelva a iniciar sesión antes de registrar la venta.", MsgBoxStyle.Exclamation, "Sesión no iniciada")
             Exit Sub
@@ -403,23 +407,23 @@ Public Class FrmPOS
             ' Obtener el ID de Venta Nuevo
             Dim idVenta As Integer = generarIdVenta()
 
-            ' Calcular el total general del carrito
+            ' Calcula el total general del carrito
             Dim totalVenta As Decimal = 0
             For Each fila As DataRow In dtCarrito.Rows
                 totalVenta += Convert.ToDecimal(fila("SUBTOTAL"))
             Next
 
-            ' Obtener los IDs seleccionados en los combos y usuario actual
+            ' Obtiene los IDs seleccionados en los combos y usuario actual
             Dim idCliente As Integer = wID_Cliente
             Dim idFormaPago As Integer = Convert.ToInt32(Me.CB_FormaPago.SelectedValue)
             Dim idUsuario As Integer = wID_UsuarioLogueado
 
-            ' Ejecutar el alta de la cabecera de venta
+            ' Ejecuta el alta de la cabecera de venta
             Dim sqlVenta As String = "exec spu_alta_ventas " & idVenta & ", " & idFormaPago & ", " & idCliente & ", " & idUsuario & ", " & totalVenta.ToString(System.Globalization.CultureInfo.InvariantCulture)
             cmd.CommandText = sqlVenta
             cmd.ExecuteNonQuery()
 
-            ' Recorremos el carrito para dar de alta cada renglón en detalle_venta
+            ' Recorre el carrito para dar de alta cada renglón en detalle_venta
             Dim idFila As Integer = 1
             For Each fila As DataRow In dtCarrito.Rows
                 Dim idProducto As Integer = Convert.ToInt32(fila("ID_PRODUCTO"))
@@ -428,7 +432,7 @@ Public Class FrmPOS
                 Dim precioR As Decimal = precio * cantidad ' Precio renglón
 
                 ' VALIDACION DE NUMEROS
-                ' Usamos los puntos en el formato decimal por seguridad en SQL
+                ' Usa los puntos en el formato decimal por seguridad en SQL
                 Dim pStr As String = precio.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 Dim cantStr As String = cantidad.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 Dim prStr As String = precioR.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -505,14 +509,14 @@ Public Class FrmPOS
             Exit Sub
         End If
 
-        ' Obtenemos el índice de la fila seleccionada
+        ' Obtiene el índice de la fila seleccionada
         Dim indice As Integer = Me.DgvCarritoProductos.CurrentRow.Index
 
-        ' Se Elimina la fila del DataTable (no de la grilla directamente)
-        dtCarrito.Rows(indice).Delete()
-        dtCarrito.AcceptChanges()
+        ' Se Elimina la fila del DataTable 
+        dtCarrito.Rows(indice).Delete() ' Marca la fila como borrada
+        dtCarrito.AcceptChanges()  ' Confirma el borrado 
 
-        ' La cantidad que quedó en la caja era del renglón borrado
+        ' La cantidad que quedó en la caja era del renglón borrado, y ahora se borra para no confundir 
         Me.TxtCantidad_A_Cambiar.Clear()
 
         ' Recalculamos el total

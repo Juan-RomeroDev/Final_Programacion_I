@@ -1,4 +1,7 @@
-﻿Public Class FrmVentas
+﻿' =========================================================
+' 1. ARRANQUE DEL FORMULARIO LOAD
+' =========================================================
+Public Class FrmVentas
 
     Private Sub FrmVentas_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AbrirConexion()
@@ -10,13 +13,10 @@
         Me.dgvVentasRealizadas.Focus()
     End Sub
 
-
-
     ' =========================================================
     ' CELDAS DE LA GRILLA Y SUS FUNCIONES 
     ' =========================================================
-
-    ' Evento único que se dispara cuando escribes en CUALQUIER TextBox de búsqueda
+    ' Evento único que se dispara cuando escribis en los TextBoxes de búsqueda
     Private Sub TextBoxesBusqueda_TextChanged(sender As Object, e As EventArgs) Handles TxtVentaPorUsuario.TextChanged,
                                                                                   TxtVentaPorRubro.TextChanged,
                                                                                   TxtBuscarVentaPorProducto.TextChanged,
@@ -33,10 +33,10 @@
     End Sub
 
     ' =========================================================
-    ' BUSCADORES
+    ' 2. BUSCADORES
     ' =========================================================
     Private Sub FiltrarVentas()
-        ' 1. Recogemos los valores de cada caja de texto de búsqueda (con Trim para limpiar espacios)
+        ' Recoger los valores de cada caja de texto de búsqueda porque sino SQL no sabe donde colocarlos (con Trim para limpiar espacios)
         Dim usuario As String = Me.TxtVentaPorUsuario.Text.Trim()
         Dim rubro As String = Me.TxtVentaPorRubro.Text.Trim()
         Dim producto As String = Me.TxtBuscarVentaPorProducto.Text.Trim()
@@ -45,25 +45,25 @@
         Dim localidad As String = Me.TxtBuscarVentaPorLocalidad.Text.Trim()
         Dim formaPago As String = Me.TxtBuscarVentaPorFormaPago.Text.Trim()
 
-        ' 2. Extraemos las fechas de los DateTimePicker dándoles el formato compatible con SQL (yyyy-MM-dd)
+        ' Extraer las fechas de los DateTimePicker dándoles el formato compatible con SQL (yyyy-MM-dd)
         Dim fechaDesde As String = Me.dtpFechaDesde.Value.ToString("yyyy-MM-dd")
         Dim fechaHasta As String = Me.dtpFechaHasta.Value.ToString("yyyy-MM-dd")
 
-        ' 3. Armamos la consulta ejecutando tu nuevo procedimiento almacenado
+        ' Armar la consulta ejecutando el procedimiento almacenado
         Dim sql As String = "exec spu_buscar_ventas_cruzado '" & usuario & "', '" & rubro & "', '" & producto & "', '" & cliente & "', '" & detalle & "', '" & localidad & "', '" & formaPago & "', '" & fechaDesde & "', '" & fechaHasta & "'"
 
         Try
-            ' 4. Conectamos con la base de datos usando el objeto 'conexion' de tu sistema
+            ' Conectar con la base de datos
             Dim adp As New SqlClient.SqlDataAdapter(sql, conexion)
             Dim ds As New DataSet
 
             ds.Tables.Add("VentasCruzadas")
             adp.Fill(ds.Tables("VentasCruzadas"))
 
-            ' 5. Asignamos el resultado a la grilla principal
+            ' Asignar el resultado a la grilla principal
             Me.dgvVentasRealizadas.DataSource = ds.Tables("VentasCruzadas")
 
-            ' Opcional: Ajustamos las columnas para que ocupen todo el ancho sin scroll horizontal
+            ' Ajustar las columnas para que ocupen todo el ancho sin scroll horizontal
             Me.dgvVentasRealizadas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
 
         Catch ex As Exception
@@ -71,20 +71,24 @@
         End Try
     End Sub
 
+    ' =========================================================
+    ' 3. BOTONES
+    ' =========================================================
     Private Sub BtnAtrasVentas_Click(sender As Object, e As EventArgs) Handles BtnAtrasVentas.Click
         Me.Close()
     End Sub
 
+    'BTN GENERAR COMPROBANTE
     Private Sub BtnGenerarComprobante_Click(sender As Object, e As EventArgs) Handles BtnGenerarComprobante.Click
-        ' 1. Validar que haya una fila seleccionada en la grilla de ventas realizadas
+        ' Validar que haya una fila seleccionada en la grilla de ventas realizadas
         If Me.dgvVentasRealizadas.CurrentRow IsNot Nothing AndAlso Me.dgvVentasRealizadas.CurrentRow.Index >= 0 Then
 
-            ' 2. Extraemos el ID de la venta (asumiendo que está en la primera columna, Cells(0))
+            ' Extraer el ID de la venta (está en la primera columna, Cells(0))
             wID_Venta = Convert.ToInt32(Me.dgvVentasRealizadas.CurrentRow.Cells(0).Value)
 
             MsgBox("Se generará el comprobante para la Venta N°: " & wID_Venta, MsgBoxStyle.Information, "Generar Comprobante")
 
-            ' 3. Abrimos el formulario de impresión del ticket pasándole la variable global
+            ' Abrir el formulario de impresión del ticket pasándole la variable global
             Dim frm As New FrmImprimir_ComprobanteTicket()
             frm.ShowDialog()
 
@@ -93,33 +97,34 @@
         End If
     End Sub
 
+    ' BTN REPORTE POR FECHAS
     Private Sub BtnReportePorFechas_Click(sender As Object, e As EventArgs) Handles BtnReportePorFechas.Click
-        ' 1. Extraemos las fechas de los selectores con el formato compatible con SQL (yyyy-MM-dd)
+        ' Extraer las fechas de los selectores con el formato compatible con SQL (yyyy-MM-dd)
         wFechaDesde = Me.dtpFechaDesde.Value.ToString("yyyy-MM-dd")
         wFechaHasta = Me.dtpFechaHasta.Value.ToString("yyyy-MM-dd")
 
-        ' 2. Abrimos el formulario de impresión del reporte por fechas 
-        ' (Asegúrate de cambiar 'FrmImprimir_ReporteFechas' por el nombre real de tu formulario de reporte)
+        ' Abrir el formulario de impresión del reporte por fechas 
         Dim frm As New FrmImprimir_ReportePorFechas()
         frm.ShowDialog()
     End Sub
 
+    ' BTN REPORTE POR RUBRO 
     Private Sub BtnReportePorRubro_Click(sender As Object, e As EventArgs) Handles BtnReportePorRubro.Click
-        ' 1. Activamos la bandera para indicar que buscamos un rubro para el reporte
+        ' Activar la bandera para indicar la busqueda de un rubro para el reporte
         wflag = 6
 
-        ' 2. Abrimos el formulario de rubros de forma modal
+        ' Abrir el formulario de rubros 
         Dim frmRubros As New FrmRubros()
         frmRubros.ShowDialog()
 
-        ' 3. Verificamos si el usuario seleccionó un rubro (wID_Rubro distinto de 0)
+        ' Verificar si el usuario seleccionó un rubro (wID_Rubro distinto de 0)
         If wID_Rubro <> 0 Then
-            ' Abrimos el formulario de impresión pasándole el ID global
+            ' Abrir el formulario de impresión pasándole el ID global
             Dim frmReporteRubro As New FrmImprimir_ReportePorRubros()
             frmReporteRubro.ShowDialog()
         End If
 
-        ' 4. Reseteamos las variables de control al finalizar
+        ' Resetear las variables de control al finalizar
         wflag = 0
         wID_Rubro = 0
     End Sub

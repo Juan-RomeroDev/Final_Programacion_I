@@ -56,7 +56,7 @@ Partial Class frmLocalidades
         'BtnAtrasLocalidades
         '
         Me.BtnAtrasLocalidades.Font = New System.Drawing.Font("Nirmala Text", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.BtnAtrasLocalidades.Location = New System.Drawing.Point(-1, 0)
+        Me.BtnAtrasLocalidades.Location = New System.Drawing.Point(-2, -3)
         Me.BtnAtrasLocalidades.Name = "BtnAtrasLocalidades"
         Me.BtnAtrasLocalidades.Size = New System.Drawing.Size(73, 30)
         Me.BtnAtrasLocalidades.TabIndex = 26

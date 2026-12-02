@@ -26,6 +26,7 @@
             Me.TxtPrecio.Text = Me.dgvProductos.Rows(e.RowIndex).Cells(2).Value.ToString()
             Me.TxtStock.Text = Me.dgvProductos.Rows(e.RowIndex).Cells(3).Value.ToString()
             Me.TxtID_Rubro.Text = Me.dgvProductos.Rows(e.RowIndex).Cells(4).Value.ToString()
+            Me.LblRubroFiltrado.Text = Me.dgvProductos.Rows(e.RowIndex).Cells(5).Value.ToString()
 
             ' ¿El usuario apretó "Gestionar Productos" antes?
             If modoEdicion = True Then
@@ -53,39 +54,25 @@
     ' EVENTOS KEYDOWN (ENTER) PARA ABRIR BÚSQUEDAS Y BOTONES 
     ' =========================================================
 
-    Private Sub dgvProductos_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvProductos.CellDoubleClick
-        If wflag = 5 Then ' 5 ES LA SEÑAL DE CLIENTES
-            wID_Rubro = Me.dgvProductos.CurrentRow.Cells(0).Value
-            wNombre_Rubro = Me.dgvProductos.CurrentRow.Cells(1).Value.ToString()
-            Me.Close()
-        End If
-    End Sub
-
-    ' EVENTO: APRETAR LA TECLA ENTER
-    Private Sub dgvProductos_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvProductos.KeyDown
-        If wflag = 5 And e.KeyCode = Keys.Enter Then
-            e.SuppressKeyPress = True
-            wID_Rubro = Me.dgvProductos.CurrentRow.Cells(0).Value
-            wNombre_Rubro = Me.dgvProductos.CurrentRow.Cells(1).Value.ToString()
-            Me.Close()
-        End If
-    End Sub
-
     Private Sub TxtID_Rubro_KeyDown(sender As Object, e As KeyEventArgs) Handles TxtID_Rubro.KeyDown
-        ' Permitimos buscar si apreta Enter (incluso si la caja está en ReadOnly o bloqueada parcialmente para escritura manual)
+        ' Buscar si apreta Enter (incluso si la caja está en ReadOnly o bloqueada para escritura manual)
         If e.KeyCode = Keys.Enter Then
             e.SuppressKeyPress = True
 
+            ' 1) Avisar para qué lo abro
             wflag = 5
+
+            ' 2) Abrir y esperar (ShowDialog frena acá hasta que Rubros se cierre)
             Dim frm As New FrmRubros()
             frm.ShowDialog()
 
+            ' 3) Leer el resultado
             If wID_Rubro <> 0 Then
                 Me.TxtID_Rubro.Text = wID_Rubro
-                ' Opcional: si tienes un label para mostrar el nombre del rubro al lado
                 Me.LblRubroFiltrado.Text = wNombre_Rubro
             End If
 
+            ' 4) Apagar la bandera 
             wflag = 0
             wID_Rubro = 0
         End If
@@ -98,6 +85,7 @@
 
         If wID_Rubro <> 0 Then
             Me.TxtID_Rubro.Text = wID_Rubro
+            Me.LblRubroFiltrado.Text = wNombre_Rubro
         End If
 
         wflag = 0
@@ -183,6 +171,7 @@
         Me.TxtPrecio.Clear()
         Me.TxtStock.Clear()
         Me.TxtID_Rubro.Clear()
+        Me.LblRubroFiltrado.Text = ""
     End Sub
 
     Private Sub llenarProductos()
@@ -322,9 +311,16 @@
 
                 ' Limpiamos las cajas
                 LimpiarCajas()
+            Catch ex As SqlClient.SqlException
+                ' El código 547 es el error específico de SQL cuando hay datos enlazados
+                If ex.Number = 547 Then
+                    MsgBox("No se puede eliminar este producto porque figura en ventas registradas. El historial de ventas lo necesita, así que debe conservarse.", MsgBoxStyle.Critical, "Acción denegada")
+                Else
+                    MsgBox("Error de base de datos: " & ex.Message)
+                End If
+
             Catch ex As Exception
-                ' Si el producto ya está en alguna venta (detalle_venta), SQL lo rechaza por la clave foránea
-                MsgBox("No se pudo eliminar el producto (puede estar usado en una venta): " & ex.Message, MsgBoxStyle.Exclamation, "Error")
+                MsgBox(ex.Message)
             End Try
         End If
 
